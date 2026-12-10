@@ -21,7 +21,7 @@ This week's market-moving US events on your [TRMNL](https://trmnl.com) e-ink dis
 - **Earnings** for one of four company groups (market leaders, mega-cap tech, big banks, Dow 30) plus up to 10 tickers of the user's own, tagged BMO / AMC, with the EPS estimate. Once reported: actual EPS with **BEAT / MISS / INLINE**, and revenue against its estimate.
 - **Market holidays** and 1:00 PM early closes.
 
-The screen shows the current week, Mon-Fri, so earlier days keep their results. From Friday 6 PM (viewer's time) through the weekend it previews next week. Times follow the viewer's chosen zone (US zones or London; DST handled per zone). Users install it and it works: no API keys needed.
+The screen shows the current week, Mon-Fri, so earlier days keep their results. From Friday 6 PM (viewer's time) through the weekend it previews next week. Times follow the time zone set in the viewer's TRMNL account (any IANA zone; DST handled per zone). Users install it and it works: no API keys needed.
 
 ## How it works
 
@@ -51,11 +51,11 @@ Everything passed unit tests against mock data. Pointing it at the real APIs fou
 | Layout | Shows |
 | --- | --- |
 | Full | Top strip: **Next up** (inverted) and **Latest** result. Below: Mon-Fri columns with macro events, then an Earnings section with as many companies as fit ("+N more"). Today's header is inverted; past days have a dashed header rule. |
-| Half horizontal | **Up next** (4) beside **Latest results** (4) |
-| Half vertical | Big **Next up** block, then the following 5, then **Latest results** (4) |
-| Quadrant | Big **Next up** block plus the following 3 |
+| Half horizontal | **Up next** (4, 8 on TRMNL X) beside **Latest results** (4, 8 on X) |
+| Half vertical | Big **Next up** block, then the following 5 (10 on X), then **Latest results** (4, 8 on X) |
+| Quadrant | Big **Next up** block plus the following 3 (6 on X) |
 
-1-bit safe: pure black and white, the device's pixel-font sizes (12 / 16 / 21 px), CSS-drawn arrows (pixel fonts may lack arrow glyphs), ASCII-only text. Headline releases are bold; BEAT and rate moves are filled chips, MISS is outlined, INLINE and holidays are dashed. A released event whose data hasn't reached FRED yet shows "awaiting data". The server estimates each column's height so a busy day never cuts off silently.
+1-bit safe: pure black and white, text drawn with the framework's title, label, description and value elements (pixel fonts on TRMNL OG, stepped up with `lg:` sizes on TRMNL X), CSS-drawn arrows (pixel fonts may lack arrow glyphs), ASCII-only text. Headline releases are bold; BEAT and rate moves are filled chips, MISS is outlined, INLINE and holidays are dashed. A released event whose data hasn't reached FRED yet shows "awaiting data". The server estimates each column's height so a busy day never cuts off silently.
 
 ## Form fields (end users)
 
@@ -64,7 +64,8 @@ Everything passed unit tests against mock data. Pointing it at the real APIs fou
 | Releases | `release_scope` | **All tracked releases** (default) or **Headline only** (CPI, PPI, Jobs, GDP, PCE, Retail Sales). FOMC decisions always show. |
 | Companies | `ticker_group` | **Market leaders** (default), **Mega cap tech**, **Big banks**, **Dow 30**, **Only my tickers** |
 | Your tickers | `my_tickers` | Up to 10 US symbols, comma-separated (`NVDA, COST, UBER`). Shown first. Free for the server: it already fetches the whole market's calendar and filters it. |
-| Time zone | `display_zone` | **Eastern** (default), Central, Mountain, Arizona, Pacific, Alaska, Hawaii, London (24-hour). Earnings keep BMO / AMC. |
+
+Times use the zone set in the viewer's TRMNL account: the polling URL sends `{{ trmnl.user.time_zone_iana }}`, so there is no time zone field. The server also still accepts the old `eastern` / `pacific` / … values.
 
 ## Server
 
@@ -92,7 +93,7 @@ npm run verify                 # checks the live APIs still match what the serve
 | `MAX_STALE_HOURS` | `36` | After this long without a successful fetch, that section hides |
 
 Endpoints:
-- `GET /week?scope=all_tracked_releases|headline_only&group=market_leaders|mega_cap_tech|big_banks|dow_30|only_my_tickers&zone=eastern|central|…|london&tickers=NVDA,COST`
+- `GET /week?scope=all_tracked_releases|headline_only&group=market_leaders|mega_cap_tech|big_banks|dow_30|only_my_tickers&zone=America/Chicago&tickers=NVDA,COST`
 - `GET /healthz`: minutes since each source refreshed, plus `warnings` when a hand-kept table in `config.js` runs out within 60 days.
 
 A failed fetch keeps the last good data. On a cold start the first request waits for the initial fetch.

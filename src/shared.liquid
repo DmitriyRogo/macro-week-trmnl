@@ -1,22 +1,31 @@
 <style>
-  /* Pure black and white for the 1-bit screen. Sizes stay on the framework's pixel-font grid (12 / 16 / 21). */
-  .mw { --ink: #000; --paper: #fff; width: 100%; height: 100%; align-self: stretch; display: flex; flex-direction: column; gap: 8px;
-        font-family: var(--font-base-font-family, "Inter Variable", Inter, sans-serif); font-size: 16px; line-height: 1.15; color: var(--ink); }
-  .mw-s { font-family: var(--font-small-font-family, "Inter Variable", Inter, sans-serif); font-size: 12px; }
-  .mw-l { font-family: var(--font-large-font-family, "Inter Variable", Inter, sans-serif); font-size: 21px; }
-  .mw-b { font-weight: 700; }
-  .mw-kicker { font-family: var(--font-small-font-family, "Inter Variable", Inter, sans-serif); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+  /* Pure black and white for the 1-bit screen. Text is drawn with the framework's title, label,
+     description and value elements, so their sizes come from the framework and step up on TRMNL X
+     with lg: classes. Sizes used everywhere:
+       name     title title--small lg:title--large            event and company names
+       body     description description--large lg:description--xxlarge
+       small    description lg:description--xlarge            times, prev, est, notes
+       number   value value--xxsmall lg:value--small mw-b     a result
+       big      value value--xsmall lg:value--base mw-b       Next up, Latest, day number
+       kicker   label label--small lg:label--large mw-kicker  section headings
+       chip     mw-chip label label--small lg:label--large    BEAT / MISS / SEP / CUT ...
+     This block only sets layout, borders and colors. */
+  .mw { --ink: #000; --paper: #fff; width: 100%; height: 100%; align-self: stretch; display: flex; flex-direction: column; gap: 8px; color: var(--ink); }
+  .mw .mw-b { font-weight: 700; }
+  .mw-kicker { font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
   .mw-inv { --ink: #fff; --paper: #000; background: var(--paper); color: var(--ink); }
+  .mw-inv, .mw-inv * { color: var(--ink); }
 
   /* Chips and direction arrows (CSS shapes: pixel fonts may lack arrow glyphs) */
-  .mw-chip { display: inline-block; padding: 0 4px; border: 2px solid var(--ink); border-radius: 3px; font-size: 12px; font-weight: 700; line-height: 13px; letter-spacing: 0.04em; white-space: nowrap; }
-  .mw-chip--fill { background: var(--ink); color: var(--paper); }
+  .mw-chip { display: inline-block; padding: 1px 4px; border: 2px solid var(--ink); border-radius: 3px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
+  .mw .mw-chip--fill { background: var(--ink); color: var(--paper); }
   .mw-chip--dash { border-style: dashed; }
-  .mw-dir { display: inline-block; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; }
+  .mw-dir { display: inline-block; flex: 0 0 auto; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; }
   .mw-dir--up { border-bottom: 8px solid var(--ink); }
   .mw-dir--down { border-top: 8px solid var(--ink); }
   .mw-dir--flat { width: 9px; height: 3px; border: 0; background: var(--ink); }
   .mw-res { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 5px; }
+  .mw-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; }
 
   /* Hero strip: next event (inverted) + latest result */
   .mw-hero { display: flex; flex: 0 0 auto; border: 2px solid #000; border-radius: 8px; overflow: hidden; }
@@ -29,31 +38,45 @@
   .mw-week { display: flex; gap: 6px; flex: 1 1 auto; min-height: 0; }
   .mw-day { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; border: 2px solid #000; border-radius: 8px; overflow: hidden; }
   .mw-day__head { display: flex; align-items: baseline; justify-content: space-between; padding: 3px 8px; border-bottom: 2px solid #000; }
-  .mw-day--today .mw-day__head { background: #000; color: #fff; }
   .mw-day--past .mw-day__head { border-bottom-style: dashed; }
   .mw-day__body { display: flex; flex-direction: column; gap: 4px; padding: 6px 7px; overflow: hidden; }
   .mw-sect { display: flex; align-items: center; gap: 5px; margin-top: 1px; }
   .mw-sect::after { content: ""; flex: 1; border-top: 2px dotted #000; }
   .mw-ev__top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
-  .mw-ev--fomc .mw-ev__top { background: #000; color: #fff; padding: 1px 5px; border-radius: 3px; }
-  .mw-ev--major .mw-ev__name, .mw-ev--earn .mw-ev__name, .mw-ev--fomc .mw-ev__name { font-weight: 700; }
+  .mw-ev--fomc .mw-ev__top { padding: 1px 5px; border-radius: 3px; }
+  .mw-ev__name { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
   .mw-ev .mw-res { margin-top: 2px; }
   .mw-note { font-style: italic; }
 
-  /* Lists (half + quadrant layouts) */
+  /* Lists (half + quadrant layouts). Rows past the OG count sit in a "hidden lg:visible" block. */
   .mw-panels { display: flex; gap: 16px; flex: 1 1 auto; min-height: 0; }
   .mw-panel { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
-  .mw-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px dotted #000; white-space: nowrap; }
-  .mw-row:last-child { border-bottom: 0; }
+  .mw-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; white-space: nowrap; }
+  .mw-row + .mw-row, .mw-more > .mw-row { border-top: 1px dotted #000; }
+  .mw-more { flex-direction: column; gap: 4px; }
   .mw-row__day { flex: 0 0 44px; }
-  .mw-row__day--today { background: #000; color: #fff; text-align: center; border-radius: 3px; }
-  .mw-row__name { overflow: hidden; text-overflow: ellipsis; }
-  .mw-row--major .mw-row__name, .mw-row--earn .mw-row__name, .mw-row--fomc .mw-row__name { font-weight: 700; }
+  .mw .mw-row__day--today { background: #000; color: #fff; text-align: center; border-radius: 3px; }
+  .mw-row__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .mw-row__end { margin-left: auto; }
+  .mw-next { border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; flex: 0 0 auto; }
+
   /* Screen sizes. Default is TRMNL OG landscape (800x480). */
   .mw-tall { display: none; }
   .screen--lg .mw-tall { display: flex; flex-direction: column; gap: 4px; }
   .screen--lg .mw-short { display: none; }
+  /* TRMNL X: the text is bigger, so spacing, chips and arrows grow with it. */
+  .screen--lg .mw { gap: 16px; }
+  .screen--lg .mw-panel, .screen--lg .mw-more, .screen--lg .mw-day__body, .screen--lg .mw-tall { gap: 8px; }
+  .screen--lg .mw-row { gap: 14px; padding: 6px 0; }
+  .screen--lg .mw-row__day { flex-basis: 84px; }
+  .screen--lg .mw-hero > div, .screen--lg .mw-next { padding: 12px 20px; gap: 6px; }
+  .screen--lg .mw-chip { padding: 2px 8px; border-width: 3px; border-radius: 5px; }
+  .screen--lg .mw-dir { border-left-width: 9px; border-right-width: 9px; }
+  .screen--lg .mw-dir--up { border-bottom-width: 14px; }
+  .screen--lg .mw-dir--down { border-top-width: 14px; }
+  .screen--lg .mw-dir--flat { width: 16px; height: 5px; }
+  .screen--lg .mw-res { gap: 6px 10px; }
+  .screen--lg .mw-day__head { padding: 6px 12px; }
   /* OG portrait: columns are too narrow for a name and time on one line. */
   .screen--portrait:not(.screen--lg) .mw-ev__top { flex-wrap: wrap; }
   .screen--portrait .view--half_vertical .mw-row, .screen--portrait .view--quadrant .mw-row { flex-wrap: wrap; white-space: normal; }
@@ -61,7 +84,6 @@
   .screen--portrait .view--half_vertical .mw-panel { flex: 0 0 auto; }
   .screen--portrait:not(.screen--lg) .view--half_vertical .title_bar .title, .screen--portrait:not(.screen--lg) .view--quadrant .title_bar .title { display: none; }
   .screen--portrait .view--half_horizontal .mw-panels { align-items: stretch; }
-  .mw-next { border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; flex: 0 0 auto; }
 </style>
 
 {%- comment -%}
@@ -86,30 +108,30 @@
 {%- comment -%} One event inside a day column (full layout). {%- endcomment -%}
 {% template mw_ev %}
 <div class="mw-ev mw-ev--{{ ev.kind }}{% if ev.major %} mw-ev--major{% endif %}">
-  <div class="mw-ev__top">
-    <span class="mw-ev__name">{{ ev.label }}{% if ev.sep %} <span class="mw-s">+SEP</span>{% endif %}</span>
-    <span class="mw-s">{{ ev.time }}</span>
+  <div class="mw-ev__top{% if ev.kind == "fomc" %} mw-inv{% endif %}">
+    <span class="mw-ev__name"><span class="title title--small lg:title--large{% if ev.major or ev.kind == "earn" or ev.kind == "fomc" %} mw-b{% endif %}">{{ ev.label }}</span>{% if ev.sep %}<span class="description lg:description--xlarge">+SEP</span>{% endif %}</span>
+    <span class="description lg:description--xlarge">{{ ev.time }}</span>
   </div>
   {%- if ev.result -%}
     <div class="mw-res">
       {%- if ev.kind == "earn" -%}
-        <span class="mw-b">{{ ev.result.value }}</span>
-        {%- if ev.verdict == "beat" %}<span class="mw-chip mw-chip--fill">BEAT</span>{% elsif ev.verdict == "miss" %}<span class="mw-chip">MISS</span>{% elsif ev.verdict == "inline" %}<span class="mw-chip mw-chip--dash">INLINE</span>{% endif -%}
-        {%- if ev.result.rev -%}<span class="mw-s">rev {{ ev.result.rev.value }}{% if ev.result.rev.verdict %} {{ ev.result.rev.verdict }}{% endif %}</span>{%- endif -%}
+        <span class="value value--xxsmall lg:value--small mw-b">{{ ev.result.value }}</span>
+        {%- if ev.verdict == "beat" %}<span class="mw-chip label label--small lg:label--large mw-chip--fill">BEAT</span>{% elsif ev.verdict == "miss" %}<span class="mw-chip label label--small lg:label--large">MISS</span>{% elsif ev.verdict == "inline" %}<span class="mw-chip label label--small lg:label--large mw-chip--dash">INLINE</span>{% endif -%}
+        {%- if ev.result.rev -%}<span class="description lg:description--xlarge">rev {{ ev.result.rev.value }}{% if ev.result.rev.verdict %} {{ ev.result.rev.verdict }}{% endif %}</span>{%- endif -%}
       {%- elsif ev.kind == "fomc" -%}
-        <span class="mw-chip{% if ev.result.dir != 'flat' %} mw-chip--fill{% endif %}">{{ ev.result.value }}</span><span class="mw-s">{{ ev.result.unit }}</span>
+        <span class="mw-chip label label--small lg:label--large{% if ev.result.dir != 'flat' %} mw-chip--fill{% endif %}">{{ ev.result.value }}</span><span class="description lg:description--xlarge">{{ ev.result.unit }}</span>
       {%- elsif ev.kind == "auction" -%}
-        <span class="mw-b">{{ ev.result.value }}</span>{%- if ev.result.cover -%}<span class="mw-s">{{ ev.result.cover }} cover</span>{%- endif -%}
+        <span class="value value--xxsmall lg:value--small mw-b">{{ ev.result.value }}</span>{%- if ev.result.cover -%}<span class="description lg:description--xlarge">{{ ev.result.cover }} cover</span>{%- endif -%}
       {%- else -%}
-        <span class="mw-b">{{ ev.result.value }}</span><span class="mw-dir mw-dir--{{ ev.result.dir }}"></span><span class="mw-s">prev {{ ev.result.prev }}</span>
-        {%- if ev.result.extra -%}<span class="mw-s">{{ ev.result.extra.label }} {{ ev.result.extra.value }}</span>{%- endif -%}
+        <span class="value value--xxsmall lg:value--small mw-b">{{ ev.result.value }}</span><span class="mw-dir mw-dir--{{ ev.result.dir }}"></span><span class="description lg:description--xlarge">prev {{ ev.result.prev }}</span>
+        {%- if ev.result.extra -%}<span class="description lg:description--xlarge">{{ ev.result.extra.label }} {{ ev.result.extra.value }}</span>{%- endif -%}
       {%- endif -%}
     </div>
   {%- elsif ev.no_result -%}
   {%- elsif ev.status == "past" -%}
-    <div class="mw-s mw-note">awaiting data</div>
+    <div class="description lg:description--xlarge mw-note">awaiting data</div>
   {%- elsif ev.kind == "earn" and ev.eps -%}
-    <div class="mw-s">est {{ ev.eps }}</div>
+    <div class="description lg:description--xlarge">est {{ ev.eps }}</div>
   {%- endif -%}
 </div>
 {% endtemplate %}
@@ -117,24 +139,24 @@
 {%- comment -%} One event as a list row (half + quadrant layouts). {%- endcomment -%}
 {% template mw_row %}
 <div class="mw-row mw-row--{{ ev.kind }}{% if ev.major %} mw-row--major{% endif %}">
-  {%- if ev.is_today -%}<span class="mw-row__day mw-row__day--today mw-kicker">Today</span>
-  {%- else -%}<span class="mw-row__day mw-kicker">{{ ev.dow }}</span>{%- endif -%}
-  <span class="mw-row__name">{{ ev.label }}</span>
-  <span class="mw-s">{{ ev.time }}</span>
+  {%- if ev.is_today -%}<span class="mw-row__day mw-row__day--today label label--small lg:label--large mw-kicker">Today</span>
+  {%- else -%}<span class="mw-row__day label label--small lg:label--large mw-kicker">{{ ev.dow }}</span>{%- endif -%}
+  <span class="mw-row__name title title--small lg:title--large{% if ev.major or ev.kind == "earn" or ev.kind == "fomc" %} mw-b{% endif %}">{{ ev.label }}</span>
+  <span class="description lg:description--xlarge">{{ ev.time }}</span>
   <span class="mw-row__end mw-res">
     {%- if ev.result -%}
       {%- if ev.kind == "earn" -%}
-        <span class="mw-b">{{ ev.result.value }}</span>
-        {%- if ev.verdict == "beat" %}<span class="mw-chip mw-chip--fill">BEAT</span>{% elsif ev.verdict == "miss" %}<span class="mw-chip">MISS</span>{% elsif ev.verdict == "inline" %}<span class="mw-chip mw-chip--dash">INLINE</span>{% endif -%}
+        <span class="value value--xxsmall lg:value--small mw-b">{{ ev.result.value }}</span>
+        {%- if ev.verdict == "beat" %}<span class="mw-chip label label--small lg:label--large mw-chip--fill">BEAT</span>{% elsif ev.verdict == "miss" %}<span class="mw-chip label label--small lg:label--large">MISS</span>{% elsif ev.verdict == "inline" %}<span class="mw-chip label label--small lg:label--large mw-chip--dash">INLINE</span>{% endif -%}
       {%- elsif ev.kind == "fomc" -%}
-        <span class="mw-chip{% if ev.result.dir != 'flat' %} mw-chip--fill{% endif %}">{{ ev.result.value }}</span>
+        <span class="mw-chip label label--small lg:label--large{% if ev.result.dir != 'flat' %} mw-chip--fill{% endif %}">{{ ev.result.value }}</span>
       {%- elsif ev.kind == "auction" -%}
-        <span class="mw-b">{{ ev.result.value }}</span>
+        <span class="value value--xxsmall lg:value--small mw-b">{{ ev.result.value }}</span>
       {%- else -%}
-        <span class="mw-b">{{ ev.result.value }}</span><span class="mw-dir mw-dir--{{ ev.result.dir }}"></span>
+        <span class="value value--xxsmall lg:value--small mw-b">{{ ev.result.value }}</span><span class="mw-dir mw-dir--{{ ev.result.dir }}"></span>
       {%- endif -%}
-    {%- elsif ev.kind == "earn" and ev.eps -%}<span class="mw-s">est {{ ev.eps }}</span>
-    {%- elsif ev.sep -%}<span class="mw-chip">SEP</span>
+    {%- elsif ev.kind == "earn" and ev.eps -%}<span class="description lg:description--xlarge">est {{ ev.eps }}</span>
+    {%- elsif ev.sep -%}<span class="mw-chip label label--small lg:label--large">SEP</span>
     {%- endif -%}
   </span>
 </div>
@@ -143,12 +165,12 @@
 {%- comment -%} Big "next up" block. {%- endcomment -%}
 {% template mw_next %}
 <div class="mw-next mw-inv">
-  <span class="mw-kicker">Next up</span>
+  <span class="label label--small lg:label--large mw-kicker">Next up</span>
   {%- if next -%}
-    <span class="mw-l mw-b">{{ next.label }}{% if next.sep %} <span class="mw-chip">SEP</span>{% endif %}</span>
-    <span>{{ next.when }}{% if next.kind == "earn" and next.eps %} <span class="mw-s">est {{ next.eps }}</span>{% endif %}</span>
+    <div class="mw-line"><span class="value value--xsmall lg:value--base mw-b">{{ next.label }}</span>{% if next.sep %}<span class="mw-chip label label--small lg:label--large">SEP</span>{% endif %}</div>
+    <div class="mw-line"><span class="description description--large lg:description--xxlarge">{{ next.when }}</span>{% if next.kind == "earn" and next.eps %}<span class="description lg:description--xlarge">est {{ next.eps }}</span>{% endif %}</div>
   {%- else -%}
-    <span class="mw-l mw-b">Week complete</span>
+    <span class="value value--xsmall lg:value--base mw-b">Week complete</span>
   {%- endif -%}
 </div>
 {% endtemplate %}
