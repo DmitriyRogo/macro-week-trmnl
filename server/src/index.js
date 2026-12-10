@@ -2,7 +2,8 @@ import http from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { buildWeek, seriesNeeded, configWarnings, parseTickers } from './build.js';
 import { fetchFred, fetchEarnings, fetchSeries, fetchAuctions } from './sources.js';
-import { TICKER_GROUPS, TIME_ZONES, DEFAULT_ZONE, SYMBOL_ALIASES } from './config.js';
+import { TICKER_GROUPS, SYMBOL_ALIASES } from './config.js';
+import { resolveZone } from './zones.js';
 import { todayET, timeET, todayIn, timeIn, weekDays, addDays } from './dates.js';
 
 const {
@@ -133,7 +134,8 @@ http.createServer(async (req, res) => {
     if (!authorized(req)) return send(res, 401, { error: 'unauthorized' });
     if (!cache.fred.at && !cache.earnings.at) await firstRefresh; // cold start: wait for the first fetch
     const now = new Date();
-    const zone = TIME_ZONES[param(url, 'zone')] ? param(url, 'zone') : DEFAULT_ZONE;
+    // The viewer's IANA zone ('America/Chicago'), or an old "Time zone" field value ('central').
+    const zone = resolveZone(url.searchParams.get('zone'));
     const tickers = parseTickers(url.searchParams.get('tickers'));
     noteTickers(tickers);
     const week = buildWeek({
@@ -141,12 +143,12 @@ http.createServer(async (req, res) => {
       earnings: fresh(cache.earnings),
       series: cache.series,
       auctions: fresh(cache.auctions),
-      today: todayIn(TIME_ZONES[zone].tz, now),
-      now: timeIn(TIME_ZONES[zone].tz, now),
+      today: todayIn(zone.tz, now),
+      now: timeIn(zone.tz, now),
       scope: param(url, 'scope'),
       group: param(url, 'group'),
       tickers,
-      zone,
+      zone: zone.key,
     });
     return send(res, 200, week, { 'Cache-Control': 'public, max-age=300' });
   }

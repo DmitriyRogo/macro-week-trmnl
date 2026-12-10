@@ -2,18 +2,33 @@
   <div class="mw">
     {% render "mw_next", next: next %}
     <div class="mw-panel">
-      <span class="mw-kicker">Then</span>
+      <span class="label label--small lg:label--large mw-kicker">Then</span>
       {%- for ev in upcoming offset: 1 limit: 5 -%}
         {%- render "mw_row", ev: ev -%}
       {%- endfor -%}
-      {%- if upcoming.size < 2 -%}<span class="mw-note">Nothing else this week</span>{%- endif -%}
+      {%- comment -%} TRMNL X has room for about twice as many rows. {%- endcomment -%}
+      {%- if upcoming.size > 6 -%}
+        <div class="mw-more hidden lg:flex">
+          {%- for ev in upcoming offset: 6 limit: 5 -%}
+            {%- render "mw_row", ev: ev -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      {%- if upcoming.size < 2 -%}<span class="description description--large lg:description--xxlarge mw-note">Nothing else this week</span>{%- endif -%}
     </div>
     <div class="mw-panel">
-      <span class="mw-kicker">Latest results</span>
+      <span class="label label--small lg:label--large mw-kicker">Latest results</span>
       {%- for ev in latest limit: 4 -%}
         {%- render "mw_row", ev: ev -%}
       {%- endfor -%}
-      {%- if latest.size == 0 -%}<span class="mw-note">No results yet this week</span>{%- endif -%}
+      {%- if latest.size > 4 -%}
+        <div class="mw-more hidden lg:flex">
+          {%- for ev in latest offset: 4 limit: 4 -%}
+            {%- render "mw_row", ev: ev -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      {%- if latest.size == 0 -%}<span class="description description--large lg:description--xxlarge mw-note">No results yet this week</span>{%- endif -%}
     </div>
   </div>
 </div>

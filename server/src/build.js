@@ -3,6 +3,7 @@ import {
   TICKER_GROUPS, DEFAULT_GROUP, MAX_CUSTOM_TICKERS, TIME_ZONES, DEFAULT_ZONE, EARNINGS_PER_DAY, SYMBOL_ALIASES, UPCOMING_LIMIT, LATEST_LIMIT, CONFIG_WARN_DAYS,
 } from './config.js';
 import { dow, weekDays, weekLabel, addDays, nthBusinessDay, fromET } from './dates.js';
+import { resolveZone } from './zones.js';
 import { macroResult, extraResult, fomcResult, earningsResult, auctionResult } from './results.js';
 
 // Earnings report times as sortable HHMM. TBD sorts last in the day.
@@ -52,11 +53,11 @@ export function seriesNeeded({ fred, today }) {
  *   today     'YYYY-MM-DD', now: 'HHMM', both in the viewer's zone
  *   scope     'all_tracked_releases' | 'headline_only'; group: key of TICKER_GROUPS
  *   tickers   symbols from the "Your tickers" field, shown ahead of the group
- *   zone      key of TIME_ZONES: times on screen are converted to it
+ *   zone      viewer's IANA zone or a TIME_ZONES key (see zones.js): times on screen are converted to it
  */
 export function buildWeek({ fred, earnings, series = {}, auctions = null, today, now = '0000', scope = 'all_tracked_releases', group = DEFAULT_GROUP, tickers = [], zone = DEFAULT_ZONE, generatedAt = new Date().toISOString() }) {
   const dates = weekDays(today, now);
-  const { tz, label: tzLabel, h24 } = TIME_ZONES[zone] ?? TIME_ZONES[DEFAULT_ZONE];
+  const { key: zoneKey, tz, label: tzLabel, h24 } = resolveZone(zone);
   const inWeek = new Set(dates);
   const allTracked = scope !== 'headline_only';
   const mine = tickers.slice(0, MAX_CUSTOM_TICKERS);
@@ -159,7 +160,7 @@ export function buildWeek({ fred, earnings, series = {}, auctions = null, today,
     scope: allTracked ? 'all_tracked_releases' : 'headline_only',
     group: TICKER_GROUPS[group] ? group : DEFAULT_GROUP,
     tickers: mine,
-    zone: TIME_ZONES[zone] ? zone : DEFAULT_ZONE,
+    zone: zoneKey,
     tz_label: tzLabel,
     auctions_ok: Array.isArray(auctions),
     macro_ok: Array.isArray(fred),
@@ -198,8 +199,8 @@ export function configWarnings(today) {
 }
 
 // Estimated height (px) of one card in a full-layout day column. Measured from renders with the
-// 12 / 16 / 21 px fonts; a label plus time longer than ~17 characters wraps to two lines.
-const LINE = 19, SMALL = 14, GAP = 4, COLUMN_BUDGET = 300;
+// framework's OG text sizes (16 px pixel fonts, 20 px values); a label plus time longer than ~17 characters wraps to two lines.
+const LINE = 19, SMALL = 16, GAP = 4, COLUMN_BUDGET = 300;
 function cardHeight(e) {
   const name = (e.label.length + e.time.length > 17 ? 2 : 1) * LINE;
   if (e.kind === 'earn') return name + (e.result ? LINE + (e.result.rev ? SMALL : 0) : e.eps ? SMALL : 0) + GAP;
