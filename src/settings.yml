@@ -14,7 +14,7 @@ framework_version: latest
 id: 524760
 # One URL: the Macro Week server (server/) returns the whole week pre-built.
 # Replace the host with your deployed app's URL.
-polling_url: https://macro-week.fly.dev/week?scope={{ release_scope }}&group={{ ticker_group }}&zone={{ display_zone }}&tickers={{ my_tickers | url_encode }}
+polling_url: https://macro-week.fly.dev/week?scope={{ release_scope }}&group={{ ticker_group }}&zone={{ trmnl.user.time_zone_iana | url_encode }}&tickers={{ my_tickers | url_encode }}
 # If the server sets ACCESS_TOKEN, send it here: Authorization=Bearer <token>
 polling_headers: ''
 name: Macro Week
@@ -28,7 +28,7 @@ custom_fields:
   name: About This Plugin
   field_type: author_bio
   category: finance
-  description: Shows what is coming that might move markets this week, and how it turned out. Times are shown in the zone you pick below. Data from FRED (St. Louis Fed), Finnhub, TreasuryDirect and the Federal Reserve.
+  description: Shows what is coming that might move markets this week, and how it turned out. Times are shown in your TRMNL account's time zone. Data from FRED (St. Louis Fed), Finnhub, TreasuryDirect and the Federal Reserve.
   github_url: https://github.com/DmitriyRogo/macro-week-trmnl
   learn_more_url: https://github.com/DmitriyRogo/macro-week-trmnl#readme
 - keyname: release_scope
@@ -56,17 +56,3 @@ custom_fields:
   description: Up to 10 US symbols, separated by commas, for example NVDA, COST, UBER. They show first, ahead of the group above.
   placeholder: NVDA, COST, UBER
   optional: true
-- keyname: display_zone
-  field_type: select
-  name: Time zone
-  description: Release times are converted to this zone. Earnings keep BMO (before open) and AMC (after close).
-  options:
-  - Eastern
-  - Central
-  - Mountain
-  - Arizona
-  - Pacific
-  - Alaska
-  - Hawaii
-  - London
-  default: eastern

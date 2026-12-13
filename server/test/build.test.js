@@ -92,7 +92,7 @@ test('busy day keeps the top 4 by rank, in time order, and counts the rest', () 
 test('next, latest and upcoming', () => {
   assert.equal(week.next.label, 'AAPL');
   assert.equal(week.next.when, 'Today AMC');
-  assert.deepEqual(labels(week.latest), ['Jobless Claims', 'GDP', 'META', 'MSFT', 'FOMC', 'GOOGL']);
+  assert.deepEqual(labels(week.latest), ['Jobless Claims', 'GDP', 'META', 'MSFT', 'FOMC', 'GOOGL', 'CPI']); // up to 8: TRMNL X shows 8
   assert.deepEqual(labels(week.upcoming).slice(0, 4), ['AAPL', 'AMZN', 'JPM', 'PCE']); // JPM reports before the open, ahead of PCE at 8:30
   assert.ok(week.upcoming.every(e => e.status === 'future'));
   const early = buildWeek({ fred, earnings, series, today: '2026-10-28', now: '0900' });

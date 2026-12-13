@@ -5,6 +5,14 @@
       {%- for ev in upcoming offset: 1 limit: 3 -%}
         {%- render "mw_row", ev: ev -%}
       {%- endfor -%}
+      {%- comment -%} TRMNL X has room for about twice as many rows. {%- endcomment -%}
+      {%- if upcoming.size > 4 -%}
+        <div class="mw-more hidden lg:flex">
+          {%- for ev in upcoming offset: 4 limit: 3 -%}
+            {%- render "mw_row", ev: ev -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
     </div>
   </div>
 </div>

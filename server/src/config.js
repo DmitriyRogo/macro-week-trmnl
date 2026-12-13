@@ -102,12 +102,15 @@ export const SYMBOL_ALIASES = { 'BRK.A': 'BRK.B' };
 
 // Max items in the flat "upcoming" and "latest" lists used by the smaller layouts.
 export const UPCOMING_LIMIT = 12;
-export const LATEST_LIMIT = 6;
+export const LATEST_LIMIT = 8; // half layouts show 4 on TRMNL OG, 8 on TRMNL X
 
 // Source schedules are in ET; this is the server's own clock.
 export const TIME_ZONE = 'America/New_York';
 
-// "Time zone" form field: times on screen are converted to this zone. h24: 24-hour clock.
+// Zones with their own short label. The plugin sends the viewer's IANA zone from their TRMNL
+// account ({{ trmnl.user.time_zone_iana }}); older installs may still send these keys, from the
+// "Time zone" form field the plugin used to have. Any other IANA zone works too (see zones.js).
+// h24: 24-hour clock.
 export const TIME_ZONES = {
   eastern: { tz: 'America/New_York', label: 'ET' },
   central: { tz: 'America/Chicago', label: 'CT' },
